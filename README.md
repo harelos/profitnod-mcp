@@ -19,7 +19,7 @@ Ask Claude, Cursor or any MCP client what your Shopify store really made after p
   "mcpServers": {
     "profitnod": {
       "command": "npx",
-      "args": ["-y", "github:harelos/profitnod-mcp"],
+      "args": ["-y", "profitnod-mcp"],
       "env": { "PROFITNOD_KEY": "pn_your_key" }
     }
   }
