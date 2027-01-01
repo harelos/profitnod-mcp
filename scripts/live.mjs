@@ -1,4 +1,4 @@
-// Runs the program against the live server: PROFITNOD_KEY=pn_... node test/live.mjs  (reads only)
+// Runs the program against the live server: PROFITNOD_KEY=pn_... node scripts/live.mjs  (reads only)
 import { spawn } from "node:child_process";
 const p = spawn(process.execPath, [new URL("../bin/profitnod-mcp.mjs", import.meta.url).pathname], { env: { PATH: process.env.PATH, PROFITNOD_KEY: process.env.PROFITNOD_KEY }, stdio: ["pipe", "pipe", "inherit"] });
 let buf = "";

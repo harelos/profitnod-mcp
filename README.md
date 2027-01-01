@@ -67,7 +67,7 @@ The bridge sends your requests and your key to `profitnod.com` only, and stores 
 
 ```bash
 node --test                              # offline tests
-PROFITNOD_KEY=pn_... node test/live.mjs  # against the live server
+PROFITNOD_KEY=pn_... node scripts/live.mjs  # against the live server
 ```
 
 MIT
