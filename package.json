@@ -1,0 +1,14 @@
+{
+  "name": "profitnod-mcp",
+  "version": "1.0.0",
+  "description": "Ask your AI what your Shopify store really made after ads: profit, break-even ROAS and campaign decisions from ProfitNod.",
+  "type": "module",
+  "bin": { "profitnod-mcp": "bin/profitnod-mcp.mjs" },
+  "files": ["bin", "snapshot.json"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" },
+  "keywords": ["mcp", "model-context-protocol", "shopify", "profit", "roas", "ecommerce", "claude", "cursor"],
+  "homepage": "https://profitnod.com",
+  "repository": { "type": "git", "url": "git+https://github.com/harelos/profitnod-mcp.git" },
+  "license": "MIT"
+}

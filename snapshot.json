@@ -1,0 +1,1006 @@
+{
+ "serverInfo": {
+  "name": "profitnod",
+  "title": "ProfitNod",
+  "version": "0.1.0"
+ },
+ "instructions": "ProfitNod holds one store's real profit numbers: revenue, product costs, shipping, payment fees and ad spend.\nStart with get_profit_summary for any question about profit, ROAS or whether ads make money.\nFor \"why did profit, sales or ROAS drop?\" use get_profit_autopsy; for money lost on orders use scan_margin_leaks; before trusting any figure, check_data_trust. On the Free plan use get_profit_audit.\nAutopsy drivers are measured and add up to the change. Leads are things that changed at the same time: present them as overlap to check, never as the cause.\nAll amounts are in the store's currency. A low/high pair means a product cost is missing; say it as a range and name the missing cost.\nWhen a result has estimated: true, part of the product cost is the merchant's own rough share. Say \"about\" and name that assumption.\nNever state a profit, ROAS or break-even figure that a tool did not return. Do the arithmetic with the tools, not in your head.\nTools that record ad spend or costs change numbers kept in ProfitNod only.\nTools that start with propose_ ask for a change in the store itself. They do nothing until the merchant approves them in the app; tell the merchant to open Approvals.\nDecisions (raise, hold, cut) are advice. This server never changes the merchant's ads.",
+ "tools": [
+  {
+   "name": "get_profit_summary",
+   "title": "Profit summary",
+   "description": "The store's real profit for a period: net revenue, product cost, shipping, payment fees, ad spend, what is left before ads, profit after ads, ROAS next to break-even ROAS, cost per order next to break-even cost per order, the one next step, and what data is missing. Numbers are computed by code from store orders and the merchant's costs; when a product cost is missing the result is a low/high range. Use this first for any question about profit, ROAS or whether ads make money.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "period": {
+      "type": "string",
+      "enum": [
+       "today",
+       "yesterday",
+       "7d",
+       "30d",
+       "mtd"
+      ],
+      "description": "Which days to cover. 7d and 30d are the last 7 and 30 days with today in them (today so far). Default 7d."
+     },
+     "from": {
+      "type": "string",
+      "description": "Start day YYYY-MM-DD in the store's timezone. Use with `to` instead of `period`."
+     },
+     "to": {
+      "type": "string",
+      "description": "End day YYYY-MM-DD in the store's timezone."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Profit summary",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_profit_autopsy",
+   "title": "Profit autopsy: why did profit change?",
+   "description": "Why did profit change? Compares the last N complete days with the days before (default 7 vs 28): status, profit per day before and after, measured drivers that add up exactly to the change (orders, ad spend, basket, discounts, refunds, product cost, fees), orders and cost per store order by channel, data checks (missing spend or costs, an ad platform claiming more purchases than the store got), leads that overlap in time (campaigns, landing pages, codes) and one next action. Leads are overlap, not proof.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "recent_days": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 14,
+      "description": "Recent complete days to examine. Default 7."
+     },
+     "baseline_days": {
+      "type": "integer",
+      "minimum": 7,
+      "maximum": 42,
+      "description": "Days before them to compare with. Default 28."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Profit autopsy: why did profit change?",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "scan_margin_leaks",
+   "title": "Margin leak scan",
+   "description": "Money lost on orders the store did take, measured from the orders: orders that lost money before ads (and why), products sold under cost, free items that cost money, discount codes whose orders leave under half the usual profit, shipping charged below its cost, thin-margin best sellers, campaigns that spend more than their sales leave. Each leak: amount, monthly pace, certainty (measured, estimate, partial) and the fix. Thin margins are opportunity, not counted as lost.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "period": {
+      "type": "string",
+      "enum": [
+       "7d",
+       "30d",
+       "mtd"
+      ],
+      "description": "Days to scan. Default 30d."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Margin leak scan",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "check_data_trust",
+   "title": "Can these numbers be trusted?",
+   "description": "What would make profit numbers wrong over the last 30 days: missing product costs, shipping not set, default payment fees, days without ad spend while orders came from ads, an ad platform reporting more purchases than the store saw from its clicks, orders without a source, visits not recorded. A score and each problem with its fix. Run it before trusting a profit or ROAS figure; fix 'bad' first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Can these numbers be trusted?",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_profit_audit",
+   "title": "Free profit audit",
+   "description": "The store's profit audit: data trust problems, the autopsy headline with its main driver and next action, and the three biggest margin leaks with their monthly pace. On the Free plan the audit is computed once and kept for 30 days; paid plans can ask for a fresh one with fresh: true.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "fresh": {
+      "type": "boolean",
+      "description": "Compute it again now (paid plans)."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Free profit audit",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "record_store_traffic",
+   "title": "Record store visits",
+   "description": "Save store visits (sessions) per day, and optionally sessions that added to cart and that reached checkout, so the autopsy can tell traffic problems from conversion problems. Read them from the store's own analytics (for example the platform's analytics query tool, sessions over time by day). Saving a day again replaces it.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "days"
+    ],
+    "properties": {
+     "days": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 92,
+      "items": {
+       "type": "object",
+       "required": [
+        "date",
+        "sessions"
+       ],
+       "properties": {
+        "date": {
+         "type": "string",
+         "description": "YYYY-MM-DD in the store's timezone."
+        },
+        "sessions": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100000000
+        },
+        "cart_sessions": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100000000
+        },
+        "checkout_sessions": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100000000
+        }
+       },
+       "additionalProperties": false
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Record store visits",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "log_action",
+   "title": "Log an action to measure",
+   "description": "Record a change the merchant made (fixed a page, paused a campaign, changed an offer) so its result is measured: the same number of days before and after, profit after ads per day (or one product's profit with variant_id). It counts as a gain or a loss only when bigger than the normal day-to-day swing. Approved price changes are logged by themselves.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "title"
+    ],
+    "properties": {
+     "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "description": "What was changed, in plain words."
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "fix",
+       "price_change",
+       "campaign",
+       "other"
+      ],
+      "description": "Default fix."
+     },
+     "started_day": {
+      "type": "string",
+      "description": "First day the change was live, YYYY-MM-DD. Default today."
+     },
+     "window_days": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 28,
+      "description": "Days to measure on each side. Default 7."
+     },
+     "variant_id": {
+      "type": "string",
+      "description": "Measure one product variant's profit instead of the whole store."
+     },
+     "ref": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "What it came from, for example an autopsy action key."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Log an action to measure",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_actions",
+   "title": "Measured results",
+   "description": "Every logged action with its status (measuring, gain, loss, no_change, not_enough_data), profit per day before and after, and the total of measured gains and losses.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Measured results",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "explain_break_even",
+   "title": "Explain break-even ROAS",
+   "description": "Shows step by step how the store's break-even ROAS and break-even cost per order are worked out from its own numbers, and what each cost contributes. Use it when the merchant asks 'what ROAS do I need?' or doubts a number.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "period": {
+      "type": "string",
+      "enum": [
+       "today",
+       "yesterday",
+       "7d",
+       "30d",
+       "mtd"
+      ],
+      "description": "Which days to cover. 7d and 30d are the last 7 and 30 days with today in them (today so far). Default 7d."
+     },
+     "from": {
+      "type": "string",
+      "description": "Start day YYYY-MM-DD in the store's timezone. Use with `to` instead of `period`."
+     },
+     "to": {
+      "type": "string",
+      "description": "End day YYYY-MM-DD in the store's timezone."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Explain break-even ROAS",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_daily_profit",
+   "title": "Profit by day",
+   "description": "Day-by-day table for a period: orders, net revenue, ad spend, left before ads, profit after ads, ROAS and break-even ROAS. Use it to find which day went wrong or to chart a trend.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "period": {
+      "type": "string",
+      "enum": [
+       "today",
+       "yesterday",
+       "7d",
+       "30d",
+       "mtd"
+      ],
+      "description": "Which days to cover. 7d and 30d are the last 7 and 30 days with today in them (today so far). Default 7d."
+     },
+     "from": {
+      "type": "string",
+      "description": "Start day YYYY-MM-DD in the store's timezone. Use with `to` instead of `period`."
+     },
+     "to": {
+      "type": "string",
+      "description": "End day YYYY-MM-DD in the store's timezone."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Profit by day",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_product_profit",
+   "title": "Profit by product",
+   "description": "Per product variant for a period: units, sales, unit cost, margin (sales minus product cost, before shipping, fees and ads) and share of sales. Flags variants whose cost is missing. Sort by sales, margin, margin_low (worst first) or units.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "period": {
+      "type": "string",
+      "enum": [
+       "today",
+       "yesterday",
+       "7d",
+       "30d",
+       "mtd"
+      ],
+      "description": "Which days to cover. 7d and 30d are the last 7 and 30 days with today in them (today so far). Default 7d."
+     },
+     "from": {
+      "type": "string",
+      "description": "Start day YYYY-MM-DD in the store's timezone. Use with `to` instead of `period`."
+     },
+     "to": {
+      "type": "string",
+      "description": "End day YYYY-MM-DD in the store's timezone."
+     },
+     "sort": {
+      "type": "string",
+      "enum": [
+       "sales",
+       "margin",
+       "margin_low",
+       "units"
+      ],
+      "description": "Default sales."
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "How many rows. Default 25."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Profit by product",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_campaign_decisions",
+   "title": "Campaign decisions",
+   "description": "For every ad campaign with recorded spend: spend, purchases, revenue (the ad platform's claim scaled down so all campaigns together never exceed store revenue), ROAS against break-even, profit, and a decision: raise, hold, cut, too_early, no_data or fix_costs, each with its reason. Decisions are rule-based and conservative. The merchant's ads are never changed by this tool.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "period": {
+      "type": "string",
+      "enum": [
+       "today",
+       "yesterday",
+       "7d",
+       "30d",
+       "mtd"
+      ],
+      "description": "Which days to cover. 7d and 30d are the last 7 and 30 days with today in them (today so far). Default 7d."
+     },
+     "from": {
+      "type": "string",
+      "description": "Start day YYYY-MM-DD in the store's timezone. Use with `to` instead of `period`."
+     },
+     "to": {
+      "type": "string",
+      "description": "End day YYYY-MM-DD in the store's timezone."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Campaign decisions",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_missing_costs",
+   "title": "Products without a cost",
+   "description": "Product variants that have no cost yet, biggest sellers first. Each missing cost turns profit into a range, so filling these makes the numbers exact.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Products without a cost",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_ad_spend",
+   "title": "Recorded ad spend",
+   "description": "The ad spend entries recorded for a period, by day, channel and campaign, with purchases and purchase value where given.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "period": {
+      "type": "string",
+      "enum": [
+       "today",
+       "yesterday",
+       "7d",
+       "30d",
+       "mtd"
+      ],
+      "description": "Which days to cover. 7d and 30d are the last 7 and 30 days with today in them (today so far). Default 7d."
+     },
+     "from": {
+      "type": "string",
+      "description": "Start day YYYY-MM-DD in the store's timezone. Use with `to` instead of `period`."
+     },
+     "to": {
+      "type": "string",
+      "description": "End day YYYY-MM-DD in the store's timezone."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Recorded ad spend",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_cost_settings",
+   "title": "Cost settings",
+   "description": "The merchant's cost settings: shipping cost per order, payment fee rate, other per-order costs, and whether the fee rate was confirmed.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Cost settings",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_setup_status",
+   "title": "Setup status",
+   "description": "What is set up and what is still missing for exact profit: store sync, shipping cost, product costs, ad spend, AI connection.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Setup status",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "list_approvals",
+   "title": "Approvals",
+   "description": "Store changes an AI has proposed and their status: pending (waiting for the merchant's tap in the app), done, rejected or failed.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "done",
+       "rejected",
+       "failed",
+       "all"
+      ],
+      "description": "Default pending."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Approvals",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "get_activity_log",
+   "title": "Activity log",
+   "description": "The audit trail: every change made through the app or by a connected AI, newest first, with who did it and when.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Activity log",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "record_ad_spend",
+   "title": "Record ad spend",
+   "description": "Save ad spend per day, channel and (optionally) campaign. Include purchases and purchase_value as the ad platform reports them to get per-campaign decisions. Saving the same day, channel and campaign again replaces the earlier entry. Amounts are in the store's currency unless `currency` is given, in which case they are converted at that day's reference rate.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "entries"
+    ],
+    "properties": {
+     "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+       "type": "object",
+       "required": [
+        "date",
+        "channel",
+        "amount"
+       ],
+       "properties": {
+        "date": {
+         "type": "string",
+         "description": "Day the money was spent, YYYY-MM-DD, store timezone."
+        },
+        "channel": {
+         "type": "string",
+         "maxLength": 30,
+         "description": "Ad channel, for example meta, google, tiktok, pinterest."
+        },
+        "campaign": {
+         "type": "string",
+         "maxLength": 120,
+         "description": "Campaign name. Leave out to record the whole channel's spend for the day."
+        },
+        "amount": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1000000000,
+         "description": "Amount spent that day."
+        },
+        "currency": {
+         "type": "string",
+         "description": "ISO currency code of the amounts if it differs from the store currency."
+        },
+        "purchases": {
+         "type": "integer",
+         "minimum": 0,
+         "description": "Purchases the ad platform reports for that day."
+        },
+        "purchase_value": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1000000000,
+         "description": "Purchase value the ad platform reports for that day."
+        }
+       },
+       "additionalProperties": false
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Record ad spend",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "record_ad_spend_total",
+   "title": "Record one total for a period",
+   "description": "Quick way to add ad spend when daily numbers aren't at hand: give one total for a period and it is spread evenly over the days. It replaces earlier whole-channel entries for that channel on those days. For exact daily results and per-campaign decisions use record_ad_spend instead.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "amount"
+    ],
+    "properties": {
+     "period": {
+      "type": "string",
+      "enum": [
+       "today",
+       "yesterday",
+       "7d",
+       "30d",
+       "mtd"
+      ],
+      "description": "Which days to cover. 7d and 30d are the last 7 and 30 days with today in them (today so far). Default 7d."
+     },
+     "from": {
+      "type": "string",
+      "description": "Start day YYYY-MM-DD in the store's timezone. Use with `to` instead of `period`."
+     },
+     "to": {
+      "type": "string",
+      "description": "End day YYYY-MM-DD in the store's timezone."
+     },
+     "amount": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000000,
+      "description": "Total spent in the period, in the store currency."
+     },
+     "channel": {
+      "type": "string",
+      "maxLength": 30,
+      "description": "Ad channel the total belongs to. Default: all."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Record one total for a period",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "delete_ad_spend",
+   "title": "Delete an ad spend entry",
+   "description": "Remove one recorded ad spend entry by day, channel and campaign (leave campaign out for the whole-channel entry).",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "date",
+     "channel"
+    ],
+    "properties": {
+     "date": {
+      "type": "string"
+     },
+     "channel": {
+      "type": "string",
+      "maxLength": 30
+     },
+     "campaign": {
+      "type": "string",
+      "maxLength": 120
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Delete an ad spend entry",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "set_product_costs",
+   "title": "Set product costs",
+   "description": "Set what a product variant costs you per unit, by variant_id or by SKU. These costs are kept in this app and used for profit; the store's own 'cost per item' field is not changed (use propose_store_cost_update for that). Pass cost null to remove a cost you set earlier.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "costs"
+    ],
+    "properties": {
+     "costs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+       "type": "object",
+       "required": [
+        "cost"
+       ],
+       "properties": {
+        "variant_id": {
+         "type": "string",
+         "maxLength": 40
+        },
+        "sku": {
+         "type": "string",
+         "maxLength": 120
+        },
+        "cost": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": 0,
+         "maximum": 1000000000,
+         "description": "Cost per unit in the store currency, or null to clear."
+        }
+       },
+       "additionalProperties": false
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Set product costs",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "update_cost_settings",
+   "title": "Update cost settings",
+   "description": "Change the cost settings used for profit: shipping cost per order, payment fee percent and fixed part, other per-order costs, and a rough product cost share for products without a cost. Only the fields you pass change.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "shipping_per_order": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000000,
+      "description": "What one order costs you to ship, on average. 0 if shipping is already inside product cost."
+     },
+     "payment_fee_percent": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 30
+     },
+     "payment_fee_fixed": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000000,
+      "description": "Fixed fee per order, in the store currency."
+     },
+     "extra_cost_per_order": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000000,
+      "description": "Packaging, handling or any other cost paid on every order."
+     },
+     "target_roas": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "The ROAS the merchant aims for, shown next to break-even."
+     },
+     "rough_product_cost_percent": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "The merchant's own rough number: products cost about this percent of their selling price. Used only for products without a real cost; results then come back marked estimated. null turns it off. Never invent this number, ask the merchant."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Update cost settings",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "ask_support",
+   "title": "Ask support",
+   "description": "Ask the app's support a question, report a problem or suggest an improvement on the merchant's behalf. Returns the support answer. The message is kept so the team can read it and improve the app.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 1500,
+      "description": "The question, problem or idea, in plain words. No passwords, keys or customer details."
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Ask support",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "propose_price_change",
+   "title": "Propose a price change",
+   "description": "Propose a new price for one product variant. Nothing changes in the store until the merchant approves it on the Approvals page of the app. Returns the approval id; check it later with list_approvals.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "variant_id",
+     "new_price",
+     "reason"
+    ],
+    "properties": {
+     "variant_id": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "new_price": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 1000000000
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "One or two sentences the merchant will read before deciding."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Propose a price change",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "propose_store_cost_update",
+   "title": "Propose writing a cost into the store",
+   "description": "Propose writing a product variant's unit cost into the store's own 'cost per item' field, so the store's reports match. Nothing changes until the merchant approves it on the Approvals page of the app.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "variant_id",
+     "cost",
+     "reason"
+    ],
+    "properties": {
+     "variant_id": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "cost": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000000
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Propose writing a cost into the store",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  }
+ ],
+ "prompts": [
+  {
+   "name": "why_profit_changed",
+   "title": "Why did my profit change?",
+   "description": "The profit autopsy: what changed in the last 7 days, the measured drivers, data problems first, and the one thing to check.",
+   "arguments": []
+  },
+  {
+   "name": "find_margin_leaks",
+   "title": "Find my margin leaks",
+   "description": "Money lost on orders you did take: losing orders, weak codes, free items, shipping, campaigns.",
+   "arguments": []
+  },
+  {
+   "name": "daily_profit_check",
+   "title": "Daily profit check",
+   "description": "Yesterday's profit, ROAS against break-even, and the one thing to do today.",
+   "arguments": []
+  },
+  {
+   "name": "weekly_review",
+   "title": "Weekly profit review",
+   "description": "A one-page review of the last 7 days: profit, the worst day, the weakest products, campaign decisions.",
+   "arguments": []
+  },
+  {
+   "name": "log_ad_spend",
+   "title": "Log ad spend",
+   "description": "Record yesterday's ad spend per campaign so profit after ads is exact.",
+   "arguments": [
+    {
+     "name": "channel",
+     "description": "Ad channel, for example meta or google",
+     "required": false
+    }
+   ]
+  },
+  {
+   "name": "fill_missing_costs",
+   "title": "Fill missing product costs",
+   "description": "Find products without a cost and fill them in, biggest sellers first.",
+   "arguments": []
+  },
+  {
+   "name": "margin_fix",
+   "title": "Find and fix thin margins",
+   "description": "Find products that sell at a thin margin and propose price changes for approval.",
+   "arguments": [
+    {
+     "name": "minimum_margin_percent",
+     "description": "Margin you want to keep, for example 40",
+     "required": false
+    }
+   ]
+  }
+ ]
+}
